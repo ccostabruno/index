@@ -4,91 +4,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     
-    <!-- Configurações PWA / Tela Cheia no iPad e iOS -->
+    <!-- Configurações PWA / Tela Cheia Absoluta no iPad e iOS (Sem barra de URL) -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Ficha Tattoo">
     <meta name="application-name" content="Ficha Tattoo">
-    <meta name="theme-color" content="#141413">
+    <meta name="theme-color" content="#F4F1EA">
     
-    <!-- Ícone e Manifesto PWA (gerados dinamicamente em PNG/JSON no script abaixo para funcionar em arquivo único) -->
+    <!-- Ícones e Manifesto embutidos para arquivo único -->
+    <link id="pwa-manifest-link" rel="manifest" href="">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
     <link id="favicon-link" rel="icon" type="image/png" href="">
-    <link id="pwa-manifest-link" rel="manifest" href="">
 
-    <title>Ficha de Anamnese — Estúdio de Tatuagem (Offline iPad)</title>
+    <title>Ficha de Anamnese — Estúdio de Tatuagem</title>
 
-    <!-- Gerador Imediato de Ícone PWA (180x180 e 512x512) + Web App Manifest antes do Safari ler a página -->
+    <!-- Gerador Imediato do Ícone (180x180) e Manifesto PWA em Tela Cheia -->
     <script>
-        (function setupPWAHead() {
-            function createStudioIconDataUrl(size) {
-                const c = document.createElement('canvas');
-                c.width = size;
-                c.height = size;
-                const ctx = c.getContext('2d');
+        (function() {
+            const c = document.createElement('canvas');
+            c.width = 180; c.height = 180;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#141413'; ctx.fillRect(0, 0, 180, 180);
+            ctx.strokeStyle = '#F4F1EA'; ctx.lineWidth = 4; ctx.strokeRect(14, 14, 152, 152);
+            ctx.fillStyle = '#A62626'; ctx.fillRect(14, 14, 152, 26);
+            ctx.fillStyle = '#F4F1EA'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = 'italic bold 54px Georgia, serif'; ctx.fillText('INK', 90, 94);
+            ctx.fillStyle = '#C9C3B8'; ctx.font = 'bold 15px Menlo, monospace'; ctx.fillText('ANAMNESE', 90, 138);
+            const iconData = c.toDataURL('image/png');
+            document.getElementById('apple-touch-icon-link').href = iconData;
+            document.getElementById('favicon-link').href = iconData;
 
-                // Fundo nanquim sólido
-                ctx.fillStyle = '#141413';
-                ctx.fillRect(0, 0, size, size);
-
-                // Moldura papel algodão interna
-                const pad = Math.round(size * 0.08);
-                ctx.strokeStyle = '#F4F1EA';
-                ctx.lineWidth = Math.max(2, Math.round(size * 0.018));
-                ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
-
-                // Detalhe carimbo vermelho
-                ctx.fillStyle = '#A62626';
-                ctx.fillRect(pad, pad, size - pad * 2, Math.round(size * 0.14));
-
-                // Tipografia central "INK"
-                ctx.fillStyle = '#F4F1EA';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.font = `italic bold ${Math.round(size * 0.30)}px Georgia, serif`;
-                ctx.fillText('INK', size / 2, size * 0.52);
-
-                // Subtítulo "ANAMNESE"
-                ctx.fillStyle = '#C9C3B8';
-                ctx.font = `bold ${Math.round(size * 0.085)}px Menlo, monospace`;
-                ctx.fillText('ANAMNESE', size / 2, size * 0.76);
-
-                return c.toDataURL('image/png');
-            }
-
-            try {
-                const icon180 = createStudioIconDataUrl(180);
-                const icon512 = createStudioIconDataUrl(512);
-
-                document.getElementById('apple-touch-icon-link').href = icon180;
-                document.getElementById('favicon-link').href = icon180;
-
-                const manifest = {
-                    name: "Ficha de Anamnese — Estúdio de Tatuagem",
-                    short_name: "Ficha Tattoo",
-                    description: "Ficha digital de anamnese para estúdio de tatuagem com geração de PDF offline no iPad.",
-                    start_url: "./",
-                    scope: "./",
-                    display: "standalone",
-                    orientation: "any",
-                    background_color: "#F4F1EA",
-                    theme_color: "#141413",
-                    icons: [
-                        { src: icon180, sizes: "180x180", type: "image/png" },
-                        { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-                    ]
-                };
-
-                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                document.getElementById('pwa-manifest-link').href = URL.createObjectURL(manifestBlob);
-            } catch (e) {
-                console.warn('PWA icon/manifest fallback:', e);
-            }
+            const manifestObj = {
+                name: "Ficha de Anamnese — Estúdio de Tatuagem",
+                short_name: "Ficha Tattoo",
+                start_url: window.location.href.split('#')[0],
+                display: "standalone",
+                display_override: ["standalone", "fullscreen"],
+                background_color: "#F4F1EA",
+                theme_color: "#F4F1EA",
+                icons: [{ src: iconData, sizes: "180x180", type: "image/png", purpose: "any maskable" }]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            document.getElementById('pwa-manifest-link').href = URL.createObjectURL(manifestBlob);
         })();
     </script>
 
-    <!-- Tailwind CSS (com fallback CSS embutido abaixo para funcionamento 100% offline) -->
+    <!-- Tailwind CSS (com fallback CSS embutido abaixo para funcionamento offline) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Playfair Display, Space Grotesk & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -140,7 +102,6 @@
             color: #141413;
             font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-tap-highlight-color: transparent;
-            /* Respeita a área segura do iPad quando aberto como ícone PWA em tela cheia */
             padding-top: env(safe-area-inset-top);
             padding-bottom: env(safe-area-inset-bottom);
         }
@@ -533,7 +494,7 @@
             </div>
             <h2 class="font-serif italic text-3xl font-bold text-ink-black">Tudo certo, <span id="success-client-name"></span>!</h2>
             <p class="text-ink-graphite text-sm sm:text-base max-w-md mx-auto leading-relaxed">
-                Sua ficha foi salva neste iPad e o arquivo <strong id="success-pdf-filename" class="font-mono text-xs text-ink-black"></strong> foi gerado automaticamente.
+                Sua ficha foi salva neste dispositivo e o arquivo <strong id="success-pdf-filename" class="font-mono text-xs text-ink-black"></strong> foi gerado automaticamente.
             </p>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                 <button type="button" id="redownload-last-pdf-btn"
@@ -573,17 +534,18 @@
             <div class="flex items-start justify-between border-b border-ink-black pb-3">
                 <div>
                     <p class="font-mono text-[10px] uppercase tracking-widest text-ink-stamp font-bold">APP NA TELA INICIAL</p>
-                    <h3 class="font-serif text-xl font-bold text-ink-black">Adicionar Ícone no iPad</h3>
+                    <h3 class="font-serif text-xl font-bold text-ink-black">Adicionar Ícone em Tela Cheia</h3>
                 </div>
                 <button type="button" onclick="closePwaInstallModal()" class="text-ink-black hover:text-ink-stamp p-1">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
             <ol class="list-decimal list-inside space-y-2.5 text-xs sm:text-sm text-ink-black leading-relaxed">
-                <li>Abra este link no navegador <strong>Safari</strong> do iPad.</li>
+                <li>Se você já tinha um ícone antigo na tela inicial, <strong>apague o ícone antigo primeiro</strong>.</li>
+                <li>Abra este link <strong>https://</strong> no navegador <strong>Safari</strong> do iPad.</li>
                 <li>Toque no ícone de <strong>Compartilhar</strong> <span class="inline-block px-1.5 py-0.5 bg-paper-cream border border-ink-black font-mono text-xs">[↑]</span> na barra superior do Safari.</li>
-                <li>Role para baixo e toque em <strong>Adicionar à Tela de Início</strong>.</li>
-                <li>Toque em <strong>Adicionar</strong> no canto superior direito. O ícone <strong>Ficha Tattoo</strong> aparecerá na tela inicial e funcionará em tela cheia mesmo sem internet.</li>
+                <li>Role para baixo, toque em <strong>Adicionar à Tela de Início</strong> e depois em <strong>Adicionar</strong>.</li>
+                <li>Sempre que abrir pelo ícone <strong>Ficha Tattoo</strong> na tela inicial, ele abrirá em <strong>tela cheia sem a barra de URL</strong>.</li>
             </ol>
             <button type="button" onclick="closePwaInstallModal()"
                 class="w-full py-2.5 rounded-[3px] border-[1.5px] border-ink-black bg-ink-black text-paper-card font-mono text-xs font-bold uppercase">
@@ -804,14 +766,14 @@
             <div class="paper-sheet p-6 space-y-3 bg-paper-cream">
                 <div class="flex items-center justify-between border-b border-ink-black pb-2">
                     <h3 class="font-serif text-xl font-bold text-ink-black">
-                        Como transformar em Ícone (App) e usar Offline no iPad
+                        Como transformar em Ícone (Tela Cheia) no iPad
                     </h3>
                     <span class="font-mono text-[11px] uppercase px-2 py-0.5 bg-ink-moss text-white font-bold">PWA IPAD</span>
                 </div>
                 <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-ink-black leading-relaxed">
-                    <li>Suba este arquivo <strong>index.html</strong> em um link gratuito (ex: Vercel ou Netlify) e abra o link no <strong>Safari</strong> do iPad pela primeira vez com internet.</li>
-                    <li>No Safari, toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima) e escolha <strong>Adicionar à Tela de Início</strong>.</li>
-                    <li>Pronto! O ícone <strong>Ficha Tattoo</strong> ficará na tela inicial do iPad, abrirá em tela cheia como aplicativo e funcionará <strong>100% offline</strong> (sem internet).</li>
+                    <li>Abra o link <strong>https://</strong> do seu site no navegador <strong>Safari</strong> do iPad (apague ícones antigos da tela inicial antes, se houver).</li>
+                    <li>Toque no ícone de <strong>Compartilhar</strong> (quadrado com seta para cima) e escolha <strong>Adicionar à Tela de Início</strong>.</li>
+                    <li>Abra sempre tocando no ícone <strong>Ficha Tattoo</strong> na tela inicial do iPad: ele abrirá em <strong>tela cheia sem barra de URL</strong>.</li>
                     <li>Sempre que um cliente finalizar a ficha e assinar, o iPad baixará automaticamente o arquivo <strong>Anamnese_Nome_Do_Cliente_Data.pdf</strong> na pasta <strong>Downloads</strong> do app Arquivos e manterá uma cópia aqui.</li>
                 </ol>
             </div>
@@ -945,7 +907,6 @@
         const STORAGE_KEY_CLIENTS = 'tattoo_studio_ipad_clients_v1';
         const STORAGE_KEY_SETTINGS = 'tattoo_studio_ipad_settings_v1';
 
-        // Os 18 itens exatos da ficha modelo enviada
         const HEALTH_QUESTIONS = [
             "Fumante?",
             "Alergia?",
@@ -1001,78 +962,12 @@
             lastSubmittedClient: null
         };
 
-        // =====================================================================
-        // REGISTRO DE SERVICE WORKER OFFLINE PARA PWA NO IPAD
-        // =====================================================================
-        function registerOfflineServiceWorker() {
-            // Mostra o botão "Criar Ícone no iPad" apenas quando aberto no navegador (fora do modo ícone já instalado)
+        function checkStandalonePwaMode() {
             const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
             const installBtn = document.getElementById('pwa-install-guide-btn');
-            if (!isStandalone && installBtn && window.location.protocol.startsWith('http')) {
+            if (!isStandalone && installBtn) {
                 installBtn.classList.remove('hidden');
                 installBtn.classList.add('flex');
-            }
-
-            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-                const swCode = `
-                    const CACHE_NAME = 'ficha-tattoo-pwa-v1';
-                    const URLS_TO_CACHE = [
-                        './',
-                        'https://cdn.tailwindcss.com',
-                        'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Space+Grotesk:wght@400;500;600;700&display=swap',
-                        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'
-                    ];
-
-                    self.addEventListener('install', (event) => {
-                        event.waitUntil(
-                            caches.open(CACHE_NAME).then((cache) => {
-                                return Promise.allSettled(
-                                    URLS_TO_CACHE.map(url => cache.add(url).catch(() => null))
-                                );
-                            })
-                        );
-                        self.skipWaiting();
-                    });
-
-                    self.addEventListener('activate', (event) => {
-                        event.waitUntil(
-                            caches.keys().then((keys) =>
-                                Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-                            )
-                        );
-                        self.clients.claim();
-                    });
-
-                    self.addEventListener('fetch', (event) => {
-                        if (event.request.method !== 'GET') return;
-                        event.respondWith(
-                            caches.match(event.request).then((cachedResponse) => {
-                                if (cachedResponse) {
-                                    fetch(event.request).then((networkResponse) => {
-                                        if (networkResponse && networkResponse.status === 200) {
-                                            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse));
-                                        }
-                                    }).catch(() => {});
-                                    return cachedResponse;
-                                }
-                                return fetch(event.request).then((networkResponse) => {
-                                    if (networkResponse && networkResponse.status === 200) {
-                                        const clone = networkResponse.clone();
-                                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-                                    }
-                                    return networkResponse;
-                                }).catch(() => caches.match('./'));
-                            })
-                        );
-                    });
-                `;
-                try {
-                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                    const swUrl = URL.createObjectURL(swBlob);
-                    navigator.serviceWorker.register(swUrl).catch(() => {});
-                } catch (err) {
-                    console.warn('Service Worker:', err);
-                }
             }
         }
 
@@ -1189,13 +1084,11 @@
                     ops.push(`q ${lineWidth} w ${r} ${g} ${b} RG ${x1} ${y1} m ${x2} ${y2} l S Q`);
                 };
 
-                // Cabeçalho do Documento
                 drawRect(36, 756, 523, 54, [0.96, 0.95, 0.92], [0.08, 0.08, 0.08], 1.2);
                 drawText(state.studioName.toUpperCase(), 48, 793, 8, true, 0.35, 0.34, 0.31);
                 drawText("FICHA DE ANAMNESE - TATUAGEM", 48, 773, 15, true, 0.08, 0.08, 0.08);
                 drawText(`Data: ${client.formDate || ''}`, 465, 775, 9, true, 0.65, 0.15, 0.15);
 
-                // Seção 01: Identificação
                 let y = 736;
                 drawText("01. IDENTIFICACAO DO CLIENTE", 36, y, 10, true, 0.65, 0.15, 0.15);
                 drawLine(36, y - 4, 559, y - 4, 1);
@@ -1221,7 +1114,6 @@
                 drawText((client.address || '').slice(0, 82), 88, y, 9, false);
                 y -= 24;
 
-                // Seção 02: Avaliação de Saúde
                 drawText("02. AVALIACAO CLINICA / PROBLEMAS DE SAUDE", 36, y, 10, true, 0.65, 0.15, 0.15);
                 drawLine(36, y - 4, 559, y - 4, 1);
                 y -= 18;
@@ -1257,7 +1149,6 @@
                 drawText(extraLabel, 42, y, 8.5, true, extraYes ? 0.65 : 0.08, extraYes ? 0.15 : 0.08, extraYes ? 0.15 : 0.08);
                 y -= 26;
 
-                // Seção 03: Procedimento
                 drawText("03. PROCEDIMENTO", 36, y, 10, true, 0.65, 0.15, 0.15);
                 drawLine(36, y - 4, 559, y - 4, 1);
                 y -= 18;
@@ -1272,7 +1163,6 @@
                 drawText((client.tattooObs || 'Nenhuma').slice(0, 80), 104, y, 9, false);
                 y -= 24;
 
-                // Seção 04: Termo de Autorização
                 drawText("04. TERMO DE AUTORIZACAO E RESPONSABILIDADE", 36, y, 10, true, 0.65, 0.15, 0.15);
                 drawLine(36, y - 4, 559, y - 4, 1);
                 y -= 16;
@@ -1285,7 +1175,6 @@
                 }
                 y -= 8;
 
-                // Quadro da Assinatura Digital
                 drawText(`Data: ${client.formDate || ''}`, 36, y - 22, 9.5, true);
                 drawRect(220, y - 62, 230, 62, [1, 1, 1], [0.08, 0.08, 0.08], 0.8);
                 if (sigJpeg) {
@@ -1955,7 +1844,7 @@
             if (filtered.length === 0) {
                 container.innerHTML = `
                     <div class="col-span-full paper-sheet p-10 text-center font-mono text-xs text-ink-muted uppercase">
-                        Nenhuma ficha arquivada encontrada neste iPad.
+                        Nenhuma ficha arquivada encontrada neste dispositivo.
                     </div>
                 `;
                 return;
@@ -2130,7 +2019,7 @@
             if (c) {
                 Object.assign(c, { studioProfessional, studioPrice, studioNotes });
                 persistClientsToLocalStorage();
-                showToast("Anotações salvas no iPad!", "success");
+                showToast("Anotações salvas no dispositivo!", "success");
             }
         };
 
@@ -2154,7 +2043,7 @@
             renderClientsList();
             renderBroadcastQueue();
             closeClientDetailModal();
-            showToast("Ficha removida do iPad.", "info");
+            showToast("Ficha removida.", "info");
         }
 
         // =====================================================================
@@ -2336,7 +2225,7 @@
             document.getElementById('header-studio-name').textContent = studioName;
             document.getElementById('footer-studio-info').textContent = studioFooter;
             persistSettingsToLocalStorage();
-            showToast("Configurações salvas neste iPad!", "success");
+            showToast("Configurações salvas neste dispositivo!", "success");
         };
 
         window.exportBackupJSON = () => {
@@ -2356,7 +2245,7 @@
             link.click();
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 5000);
-            showToast("Backup JSON baixado no iPad!", "success");
+            showToast("Backup JSON baixado!", "success");
         };
 
         window.importBackupJSON = (event) => {
@@ -2490,9 +2379,9 @@
             }, 3400);
         };
 
-        // Inicialização 100% Offline + PWA
+        // Inicialização
         window.addEventListener('DOMContentLoaded', () => {
-            registerOfflineServiceWorker();
+            checkStandalonePwaMode();
             loadLocalStorageData();
             initClientFormUI();
             setupMasksAndListeners();
